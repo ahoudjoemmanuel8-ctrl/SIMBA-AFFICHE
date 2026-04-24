@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simba Affiche - L'Or du Design IA</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js" type="module"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js" type="module"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js" type="module"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,900;1,900&family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap');
+        
+        :root {
+            --gold: #d4af37;
+            --gold-bright: #f9d976;
+            --deep-black: #050505;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--deep-black);
+            color: white;
+            overflow-x: hidden;
+        }
+
+        .font-serif { font-family: 'Playfair Display', serif; }
+
+        /* Animation d'arrière-plan - Affiches défilantes */
+        .bg-scroller {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            opacity: 0.15;
+            filter: grayscale(1) contrast(1.2);
+            pointer-events: none;
+        }
+
+        .scroll-column {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            animation: scroll-up 60s linear infinite;
+        }
+
+        .scroll-column-reverse {
+            animation: scroll-down 60s linear infinite;
+        }
+
+        @keyframes scroll-up {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-50%); }
+        }
+
+        @keyframes scroll-down {
+            0% { transform: translateY(-50%); }
+            100% { transform: translateY(0); }
+        }
+
+        .gold-border {
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .gold-text {
+            background: linear-gradient(to bottom, var(--gold-bright), var(--gold));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .gold-btn {
+            background: linear-gradient(135deg, var(--gold-bright) 0%, var(--gold) 100%);
+            color: black;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+        }
+
+        .glass-dark {
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(212, 175, 55, 0.15);
+        }
+
+        .app-section { display: none; }
+        .app-section.active { display: block; }
+
+        textarea, input {
+            background: rgba(255, 255, 255, 0.03) !important;
+            border: 1px solid rgba(212, 175, 55, 0.2) !important;
+            color: white !important;
+        }
+
+        textarea:focus, input:focus {
+            border-color: var(--gold) !important;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+        }
+
+        .poster-glow {
+            box-shadow: 0 0 40px rgba(0,0,0,0.8), 0 0 20px rgba(212, 175, 55, 0.1);
+        }
+
+        .simba-watermark {
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            font-family: 'Playfair Display', serif;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Arrière-plan animé (Affiches défilantes) -->
+    <div class="bg-scroller">
+        <div class="scroll-column">
+            <div class="w-48 h-72 bg-neutral-800 rounded-lg"></div>
+            <div class="w-48 h-72 bg-neutral-900 rounded-lg"></div>
+            <div class="w-48 h-72 bg-neutral-800 rounded-lg"></div>
+            <div class="w-48 h-72 bg-neutral-900 rounded-lg"></div>
+        </div>
+        <div class="scroll-column scroll-column-reverse">
+            <div class="w-48 h-72 bg-neutral-900 rounded-lg"></div>
+            <div class="w-48 h-72 bg-neutral-800 rounded-lg"></div>
+            <div class="w-48 h-72 bg-neutral-900 rounded-lg"></div>
+            <div class="w-48 h-72 bg-neutral-800 rounded-lg"></div>
+        </div>
+        <div class="scroll-column hidden md:flex">
+            <div class="w-48 h-72 bg-neutral-800 rounded-lg"></div>
+            <div class="w-48 h-72 bg-neutral-900 rounded-lg"></div>
+            <div class="w-48 h-72 bg-neutral-800 rounded-lg"></div>
+            <div class="w-48 h-72 bg-neutral-900 rounded-lg"></div>
+        </div>
+    </div>
+
+    <!-- Interface Principale -->
+    <section id="section-main" class="app-section active min-h-screen relative z-10 flex flex-col">
+        <header class="bg-black/80 backdrop-blur-md border-b border-yellow-900/30 px-8 py-4 flex justify-between items-center sticky top-0 z-50">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="window.location.reload()">
+                <div class="gold-btn p-2 rounded-lg shadow-none"><i data-lucide="crown" class="w-6 h-6"></i></div>
+                <h1 class="font-serif italic font-black text-3xl gold-text tracking-tighter uppercase">Simba Affiche</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <span class="text-[10px] font-bold tracking-[0.3em] uppercase text-yellow-600/60 hidden sm:block">Excellence IA</span>
+                <div id="user-status" class="w-3 h-3 bg-green-500 rounded-full animate-pulse shadow-[0_0_10px_#22c55e]"></div>
+            </div>
+        </header>
+
+        <main class="flex-grow max-w-7xl mx-auto p-6 md:p-12 w-full">
+            
+            <!-- Étape 1 : Création -->
+            <div id="step-1" class="grid lg:grid-cols-5 gap-12 items-start">
+                
+                <!-- Panneau de Contrôle -->
+                <div class="lg:col-span-3 space-y-8">
+                    <div class="space-y-2">
+                        <h2 class="text-5xl md:text-7xl font-serif italic font-black leading-none">Dominez le <br><span class="gold-text">Marché Visuel.</span></h2>
+                        <p class="text-neutral-400 font-medium text-lg">Expliquez votre vision, Simba forge la réalité.</p>
+                    </div>
+
+                    <div class="glass-dark p-8 md:p-10 rounded-[2.5rem] shadow-2xl space-y-6">
+                        <!-- Option 1: Description Libre -->
+                        <div class="space-y-3">
+                            <label class="text-[10px] font-black uppercase tracking-[0.4em] text-yellow-600">Votre Vision Totale</label>
+                            <textarea id="fullVision" rows="4" placeholder="Décrivez tout : 'Une affiche de parfum de luxe dans un désert doré, ambiance mystérieuse, texte Dior, cible jeune et élégante...'" class="w-full p-5 rounded-2xl outline-none transition-all resize-none text-sm"></textarea>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="space-y-3">
+                                <label class="text-[10px] font-black uppercase tracking-[0.4em] text-yellow-600">Nom de Marque</label>
+                                <input type="text" id="brandName" placeholder="Ex: Simba Gold" class="w-full p-4 rounded-xl outline-none text-sm">
+                            </div>
+                            <div class="space-y-3">
+                                <label class="text-[10px] font-black uppercase tracking-[0.4em] text-yellow-600">Produit/Service</label>
+                                <input type="text" id="productName" placeholder="Ex: Montre de luxe" class="w-full p-4 rounded-xl outline-none text-sm">
+                            </div>
+                        </div>
+
+                        <button id="btn-generate" class="w-full py-6 gold-btn text-black font-black uppercase tracking-[0.3em] rounded-2xl hover:brightness-110 active:scale-[0.98] transition-all flex justify-center items-center gap-3 text-sm">
+                            <i data-lucide="sparkles" class="w-5 h-5"></i> Forger les 4 Concepts
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Historique / Inspiration -->
+                <div class="lg:col-span-2 space-y-6">
+                    <div class="flex justify-between items-center px-2">
+                        <h3 class="text-xs font-black uppercase tracking-widest text-yellow-600/80">Galerie de Prestige</h3>
+                        <i data-lucide="gallery-vertical" class="w-4 h-4 text-yellow-600/50"></i>
+                    </div>
+                    <div id="history-grid" class="grid grid-cols-2 gap-4">
+                        <!-- Injecté par JS -->
+                        <div class="aspect-[3/4] bg-white/5 rounded-2xl animate-pulse"></div>
+                        <div class="aspect-[3/4] bg-white/5 rounded-2xl animate-pulse"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Étape 2 : Galerie des 4 Choix -->
+            <div id="step-2" class="hidden space-y-12 py-6">
+                <div class="text-center space-y-4">
+                    <button onclick="showStep(1)" class="text-yellow-600 text-[10px] font-black uppercase tracking-[0.4em] hover:text-white transition-colors flex items-center gap-2 mx-auto">
+                        <i data-lucide="chevron-left" class="w-3 h-3"></i> Retour à la forge
+                    </button>
+                    <h2 class="text-4xl md:text-5xl font-serif italic font-black">Sélectionnez votre <span class="gold-text">Chef-d'œuvre</span></h2>
+                </div>
+
+                <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- 4 Images générées ici -->
+                </div>
+            </div>
+
+            <!-- Étape 3 : Rendu Final -->
+            <div id="step-3" class="hidden max-w-2xl mx-auto space-y-10 py-6">
+                <div class="flex justify-center">
+                    <button onclick="showStep(2)" class="text-yellow-600 text-[10px] font-black uppercase tracking-[0.4em] hover:text-white transition-colors flex items-center gap-2">
+                        <i data-lucide="layout-grid" class="w-4 h-4"></i> Retour aux variantes
+                    </button>
+                </div>
+                
+                <div id="final-poster-container" class="relative aspect-[3/4] bg-black rounded-[3rem] overflow-hidden gold-border poster-glow group">
+                    <!-- Résultat final avec textes -->
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <button id="btn-download" class="py-6 bg-white text-black font-black uppercase tracking-widest rounded-2xl flex items-center justify-center gap-3 hover:bg-yellow-500 transition-all">
+                        <i data-lucide="download" class="w-5 h-5"></i> Télécharger
+                    </button>
+                    <button onclick="window.location.reload()" class="py-6 glass-dark text-yellow-600 font-black uppercase tracking-widest rounded-2xl flex items-center justify-center gap-3 hover:bg-yellow-900/20 transition-all">
+                        <i data-lucide="refresh-cw" class="w-5 h-5"></i> Nouvelle Création
+                    </button>
+                </div>
+            </div>
+
+        </main>
+
+        <footer class="p-8 text-center border-t border-yellow-900/10 space-y-2">
+            <p class="text-[10px] text-white/40 uppercase tracking-[0.4em] font-bold">Créateur de Simba Affiche : <span class="gold-text">AHOUDJO ZABO EMMANUEL</span></p>
+            <p class="text-[10px] text-white/20 uppercase tracking-[0.5em] font-bold">&copy; 2024 Simba Affiche Premium &bull; Excellence Africaine</p>
+        </footer>
+    </section>
+
+    <!-- Loader de luxe -->
+    <div id="global-loader" class="fixed inset-0 bg-black/95 backdrop-blur-xl z-[100] hidden flex items-center justify-center">
+        <div class="flex flex-col items-center gap-8">
+            <div class="relative w-24 h-24">
+                <div class="absolute inset-0 border-4 border-yellow-900/20 rounded-full"></div>
+                <div class="absolute inset-0 border-4 border-t-yellow-500 rounded-full animate-spin"></div>
+                <i data-lucide="crown" class="w-10 h-10 text-yellow-500 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-pulse"></i>
+            </div>
+            <div class="text-center space-y-3">
+                <p class="gold-text font-black uppercase tracking-[0.5em] text-sm">Forgeage IA en cours</p>
+                <div class="flex gap-1 justify-center">
+                    <div class="w-1 h-1 bg-yellow-600 rounded-full animate-bounce"></div>
+                    <div class="w-1 h-1 bg-yellow-600 rounded-full animate-bounce [animation-delay:0.2s]"></div>
+                    <div class="w-1 h-1 bg-yellow-600 rounded-full animate-bounce [animation-delay:0.4s]"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, onSnapshot, doc, setDoc, query } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const apiKey = ""; 
+        const appId = typeof __app_id !== 'undefined' ? __app_id : "simba-affiche-v3";
+        
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentUser = null;
+        let generatedData = null;
+        let selectedIdx = null;
+
+        // Navigation
+        window.showStep = (step) => {
+            [1,2,3].forEach(i => document.getElementById(`step-${i}`).classList.add('hidden'));
+            document.getElementById(`step-${step}`)?.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        const toggleLoader = (show) => {
+            document.getElementById('global-loader').style.display = show ? 'flex' : 'none';
+        };
+
+        // Auth
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUser = user;
+                await setDoc(doc(db, 'artifacts', appId, 'users', user.uid), { lastSeen: new Date().toISOString() }, { merge: true });
+                loadHistory();
+            } else {
+                signInAnonymously(auth).catch(e => console.error(e));
+            }
+        });
+
+        // Génération de l'Affiche
+        document.getElementById('btn-generate').onclick = async () => {
+            const brand = document.getElementById('brandName').value.trim();
+            const product = document.getElementById('productName').value.trim();
+            const vision = document.getElementById('fullVision').value.trim();
+            
+            if(!vision && (!brand || !product)) {
+                alert("Expliquez-nous votre vision ou donnez le nom de la marque.");
+                return;
+            }
+
+            toggleLoader(true);
+            try {
+                // 1. Gemini pour analyser la vision et créer 4 prompts d'images différents
+                const geminiRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: `Vision de l'utilisateur: "${vision}". Marque: ${brand}. Produit: ${product}. 
+                        Génère une stratégie visuelle d'élite. Format JSON: {
+                            headline: "Slogan puissant", 
+                            subheadline: "Accroche émotionnelle", 
+                            cta: "Texte bouton", 
+                            imagePrompts: ["Prompt d'image 1 ultra détaillé style photo luxe", "Prompt d'image 2 différent", "Prompt d'image 3 différent", "Prompt d'image 4 différent"]
+                        }` }] }],
+                        generationConfig: { responseMimeType: "application/json" }
+                    })
+                });
+                const textData = await geminiRes.json();
+                generatedData = JSON.parse(textData.candidates[0].content.parts[0].text);
+
+                // 2. Imagen pour les 4 variantes
+                const imagePromises = generatedData.imagePrompts.map(prompt => 
+                    fetch(`https://generativelanguage.googleapis.com/v1beta/models/imagen-4.0-generate-001:predict?key=${apiKey}`, {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({
+                            instances: { prompt: `${prompt}, professional commercial photography, 8k resolution, cinematic lighting, advertising style` },
+                            parameters: { sampleCount: 1 }
+                        })
+                    }).then(r => r.json())
+                );
+                
+                const results = await Promise.all(imagePromises);
+                generatedData.images = results.map(r => `data:image/png;base64,${r.predictions[0].bytesBase64Encoded}`);
+
+                // Rendu de la grille
+                const grid = document.getElementById('options-grid');
+                grid.innerHTML = generatedData.images.map((img, i) => `
+                    <div class="option-card relative aspect-[3/4] rounded-3xl overflow-hidden cursor-pointer gold-border group" onclick="window.finalizeChoice(${i})">
+                        <img src="${img}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center p-6 text-center">
+                            <span class="gold-text font-black text-xs uppercase tracking-widest mb-2">Variante ${i+1}</span>
+                            <button class="gold-btn px-4 py-2 rounded-full font-bold text-[10px] uppercase">Choisir ce Style</button>
+                        </div>
+                    </div>
+                `).join('');
+
+                showStep(2);
+            } catch(e) { 
+                console.error("Erreur Forge:", e);
+            } finally { 
+                toggleLoader(false); 
+            }
+        };
+
+        window.finalizeChoice = async (idx) => {
+            selectedIdx = idx;
+            showStep(3);
+            
+            const container = document.getElementById('final-poster-container');
+            const img = generatedData.images[selectedIdx];
+            const brand = document.getElementById('brandName').value || "SIMBA";
+            
+            container.innerHTML = `
+                <img src="${img}" class="absolute inset-0 w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent"></div>
+                
+                <div class="absolute top-12 inset-x-0 text-center">
+                    <span class="px-6 py-2 bg-black/60 border border-yellow-600/30 text-[10px] font-black tracking-[0.6em] gold-text uppercase rounded-full shadow-2xl">${brand}</span>
+                </div>
+
+                <div class="absolute bottom-16 inset-x-0 px-8 text-center space-y-3">
+                    <h3 class="text-4xl md:text-5xl font-serif italic font-black uppercase leading-none tracking-tighter text-white shadow-black drop-shadow-2xl">${generatedData.headline}</h3>
+                    <p class="text-white/90 text-xs font-semibold tracking-wide uppercase italic opacity-90">${generatedData.subheadline}</p>
+                    <div class="pt-6">
+                        <span class="px-10 py-4 gold-btn font-black text-[10px] uppercase rounded-full tracking-[0.2em] shadow-[0_0_30px_rgba(212,175,55,0.4)]">${generatedData.cta}</span>
+                    </div>
+                </div>
+
+                <!-- Filigrane Simba -->
+                <div class="absolute bottom-6 right-8">
+                    <span class="simba-watermark text-white/30 text-2xl font-black italic gold-text opacity-50 uppercase tracking-tighter">Simba</span>
+                </div>
+            `;
+
+            if(currentUser) {
+                await addDoc(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'posters'), {
+                    imageUrl: img, 
+                    brand: brand, 
+                    timestamp: new Date().toISOString()
+                });
+            }
+        };
+
+        const loadHistory = () => {
+            if(!currentUser) return;
+            onSnapshot(collection(db, 'artifacts', appId, 'users', currentUser.uid, 'posters'), (snap) => {
+                const grid = document.getElementById('history-grid');
+                if(snap.empty) {
+                    grid.innerHTML = `<div class="col-span-2 py-10 border border-white/5 rounded-3xl text-center"><p class="text-[8px] uppercase text-white/10 tracking-widest font-black">Aucune archive</p></div>`;
+                    return;
+                }
+                grid.innerHTML = snap.docs.map(doc => `
+                    <div class="aspect-[3/4] bg-neutral-900 rounded-2xl overflow-hidden gold-border opacity-50 hover:opacity-100 transition-all cursor-pointer">
+                        <img src="${doc.data().imageUrl}" class="w-full h-full object-cover">
+                    </div>
+                `).join('');
+            });
+        };
+
+        document.getElementById('btn-download').onclick = () => {
+            const link = document.createElement('a');
+            link.href = generatedData.images[selectedIdx];
+            link.download = `simba-prestige-${Date.now()}.png`;
+            link.click();
+        };
+
+        lucide.createIcons();
+    </script>
+</body>
+</html>
